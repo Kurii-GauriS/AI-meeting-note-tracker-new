@@ -1,11 +1,63 @@
 
 
-import whisper
+from importlib import import_module
 import os
+import re
 from pathlib import Path
-from sumy.parsers.plaintext import PlaintextParser
-from sumy.nlp.tokenizers import Tokenizer
-from sumy.summarizers.lsa import LsaSummarizer
+
+try:
+    whisper = import_module("whisper")
+except ModuleNotFoundError as exc:
+    if exc.name != "whisper":
+        raise
+    raise SystemExit(
+        "The Whisper package is missing. Install it with: "
+        "python -m pip install openai-whisper"
+    ) from exc
+
+try:
+    PlaintextParser = import_module("sumy.parsers.plaintext").PlaintextParser
+    Tokenizer = import_module("sumy.nlp.tokenizers").Tokenizer
+    LsaSummarizer = import_module("sumy.summarizers.lsa").LsaSummarizer
+except (ModuleNotFoundError, ImportError):
+    class _FallbackDocument:
+        def __init__(self, text):
+            self.sentences = [
+                sentence.strip()
+                for sentence in re.split(r"(?<=[.!?])\s+", text)
+                if sentence.strip()
+            ]
+
+    class PlaintextParser:
+        @classmethod
+        def from_string(cls, text, tokenizer):
+            parser = cls()
+            parser.document = _FallbackDocument(text)
+            return parser
+
+    class Tokenizer:
+        def __init__(self, language):
+            self.language = language
+
+    class LsaSummarizer:
+        def __call__(self, document, sentences_count=4):
+            sentences = document.sentences
+            if len(sentences) <= sentences_count:
+                return sentences
+
+            words = re.findall(r"\b[a-zA-Z]{3,}\b", " ".join(sentences).lower())
+            frequencies = {}
+            for word in words:
+                frequencies[word] = frequencies.get(word, 0) + 1
+
+            ranked = []
+            for index, sentence in enumerate(sentences):
+                sentence_words = re.findall(r"\b[a-zA-Z]{3,}\b", sentence.lower())
+                score = sum(frequencies.get(word, 0) for word in sentence_words)
+                ranked.append((score, index, sentence))
+
+            selected = sorted(ranked, reverse=True)[:sentences_count]
+            return [item[2] for item in sorted(selected, key=lambda item: item[1])]
 
 # ---------------------------
 # 1. Audio files and output paths
