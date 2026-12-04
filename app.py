@@ -217,36 +217,31 @@ for audio_path in audio_paths:
             s.lower() for s in unique_sentences
         ]:
             unique_sentences.append(sentence_text)
+# ---------------------------
+# 9. Save summary
+# ---------------------------
 
-
-
-
-    # ---------------------------
-    # 9. Save summary
-    # ---------------------------
-
-
-    with open(summary_path, "w", encoding="utf-8") as f:
-
-
-        for sentence in unique_sentences:
-            f.write(sentence + "\n")
-
-
-    print("\nSummary:\n")
-
+with open(summary_path, "w", encoding="utf-8") as f:
 
     for sentence in unique_sentences:
-        print(sentence)
+
+        formatted_sentence = sentence.replace(",", ",\n")
+
+        f.write(formatted_sentence + "\n")
 
 
-    print(f"\nSummary saved to: {summary_path}")
+# ---------------------------
+# 10. Display summary
+# ---------------------------
 
+print("\nSummary:\n")
 
-    print("\n" + "=" * 50)
+for sentence in unique_sentences:
+    print(sentence.replace(",", ",\n"))
+
+print(f"\nSummary saved to: {summary_path}")
+
+print("\n" + "=" * 50)
 
 
 print("\nAll audio files processed!")
-
-
-
