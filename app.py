@@ -66,7 +66,8 @@ except (ModuleNotFoundError, ImportError):
 
 audio_paths = [
     Path("audio/Hannah_Bahng_OLeander_Audio_(getmp3.pro).mp3"),
-    Path("audio/English_Lecture.mp3")
+    Path("audio/English_Lecture.mp3"),
+    Path("audio/Seungmin - BIRDS OF A FEATHER (Billie Eilish Cover) _ [SONG by] Ep.09(MP3_160K).mp3")
 ]
 
 
